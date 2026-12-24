@@ -177,7 +177,7 @@ def page2(m):
                         "2 / 3")
 
     card(ax, 0.25, 4.55, 7.6, 3.45, "销量 TOP5 与销售额 TOP5（TOP10 仅重合 1 个）")
-    a1 = sub_axes(fig, 1.55, 4.90, 2.85, 2.65)
+    a1 = sub_axes(fig, 1.55, 4.90, 2.85, 2.45)
     u = prod["top_units"][:5][::-1]
     style_ax(a1)
     a1.barh(np.arange(5), [r["units"] for r in u], height=0.55, color=TEAL)
@@ -185,9 +185,8 @@ def page2(m):
     a1.set_yticklabels([short_name(r["product_name"]) for r in u], fontsize=8, color=INK)
     a1.set_xlabel("销量（件）", fontsize=8.5, color=TEAL)
     a1.set_xlim(0, 58)
-    a1.set_title("销量榜", fontsize=9, color=SUB, loc="left", pad=4)
 
-    a2 = sub_axes(fig, 4.85, 4.90, 2.75, 2.65)
+    a2 = sub_axes(fig, 4.85, 4.90, 2.75, 2.45)
     g = prod["top_gmv"][:5][::-1]
     style_ax(a2)
     a2.barh(np.arange(5), [r["gmv"] / 1e4 for r in g], height=0.55, color=BLUE)
@@ -195,7 +194,6 @@ def page2(m):
     a2.set_yticklabels([short_name(r["product_name"]) for r in g], fontsize=8, color=INK)
     a2.set_xlabel("销售额（万元）", fontsize=8.5, color=BLUE)
     a2.set_xlim(0, 28)
-    a2.set_title("销售额榜", fontsize=9, color=SUB, loc="left", pad=4)
 
     card(ax, 8.05, 4.55, 7.7, 3.45, "退款排查清单（按成交单量与退款率筛选）")
     b = sub_axes(fig, 8.35, 4.85, 7.1, 2.05)
