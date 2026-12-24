@@ -265,7 +265,6 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
                         for x in m["checks"]]))
 
     parts.append("<h2>附：三页经营看板</h2>")
-    parts.append("<p>由 <code>dashboard_gen.py</code> 从同一份 <code>metrics.json</code> 生成，源文件在 <code>assets/board/</code>。</p>")
     for name, caption in [
         ("p1_overview.png", "看板 1/3 · 经营总览"),
         ("p2_product_refund.png", "看板 2/3 · 商品与退款"),
