@@ -259,7 +259,6 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
                          x["avg_r"], x["avg_f"], f"{x['avg_m']:,.0f}"] for x in km["profiles"]]))
 
     parts.append("<h2>六、对账校验</h2>")
-    parts.append("<p>这 8 项恒等式由 <code>pipeline.py</code> 自动断言，有一项不通过就报错，不出报告。</p>")
     parts.append(table(["校验项", "结果", "明细"],
                        [[x["name"], '<span class="ok">通过</span>' if x["passed"] else "未通过", x["detail"]]
                         for x in m["checks"]]))
