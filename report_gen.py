@@ -127,6 +127,8 @@ tr:last-child td{border-bottom:none}
 .ok{color:#0d9488;font-weight:700}
 .lead{background:#eff6ff;border-left:4px solid var(--blue);border-radius:0 12px 12px 0;padding:16px 20px;margin:14px 0}
 .lead p{margin:0;color:#1e3a8a;font-size:15px}
+ol{margin:8px 0;padding-left:22px;color:var(--sub);font-size:14px}
+ol li{margin:8px 0}
 footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
 </style></head><body><div class="wrap">""")
 
@@ -146,12 +148,32 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
         parts.append(f'<div class="kpi"><div class="lbl">{lbl}</div><div class="val">{val}</div><div class="note">{note}</div></div>')
     parts.append("</div>")
 
-    parts.append('<div class="lead"><p><b>核心判断：</b>这不是流量问题——注册用户激活率已达 '
+    parts.append("<h2>一、核心结论与行动方案</h2>")
+    parts.append('<div class="lead"><p><b>一句话结论：</b>这不是流量问题——注册用户激活率已达 '
                  f"{c['buyer_activation']}%。增长卡点在<b>价格带与订单结构错位</b>："
                  f"{bands['600-1500']['order_share']}% 的订单挤在 600–1500 元，只换来 {bands['600-1500']['gmv_share']}% 的 GMV；"
                  f"而 {bands['6000+']['order_share']}% 的 6000+ 订单以最高退款率 {bands['6000+']['refund_rate']}% 贡献 {bands['6000+']['gmv_share']}% 收入。""</p></div>")
 
-    parts.append("<h2>一、先确认数据能不能用</h2>")
+    low_orders = bands['0-600']['order_share'] + bands['600-1500']['order_share']
+    low_gmv = bands['0-600']['gmv_share'] + bands['600-1500']['gmv_share']
+    conclusions = [
+        f"<b>收入结构错位</b>：0–1500 元承接 {low_orders:.1f}% 订单只产出 {low_gmv:.1f}% GMV；"
+        f"{cat['top3_names'][0]}等前三品类贡献 {cat['top3_share']}% GMV，但订单量最大的是中低价品类。",
+        f"<b>退款集中在高价带与少数商品</b>：6000+ 档退款率 {bands['6000+']['refund_rate']}% 为全站最高；"
+        f"{prod['watch_count']} 个高销量高退款商品涉及 {prod['watch_refund_share']}% 退款单，但单品最多仅 {prod['watch_max_refunds']} 单，只能作为排查线索。",
+        f"<b>考核指标需双轨</b>：销量与销售额 TOP10 仅重合 {prod['top10_overlap']} 个商品，"
+        "单看销量会把资源全压向低价引流品，利润品得不到曝光。",
+        f"<b>客户价值高度集中，复购在品类层</b>：RFM 重点客群 {rfm['important_user_share']}% 人数贡献 {rfm['important_gmv_share']}% GMV；"
+        f"K-means 最高价值客群 {km['profiles'][0]['user_share']}% 人数贡献 {km['profiles'][0]['gmv_share']}% GMV；"
+        f"同 SKU 复购仅 {m['repurchase']['repeat_sku_pairs']} 对，会员等级/性别/年龄均无分层价差。",
+    ]
+    parts.append("<div class='card'><h3>四条关键结论</h3><ol>"
+                 + "".join("<li>" + x + "</li>" for x in conclusions) + "</ol></div>")
+    parts.append("<h3>行动方案（按优先级）</h3>")
+    parts.append(table(["优先级", "动作", "数据依据", "落地方式", "预期影响", "衡量指标"],
+                       [[f'<span class="pill {r[0].lower()}">{r[0]}</span>'] + r[1:] for r in actions]))
+
+    parts.append("<h2>二、数据可信度与分析口径</h2>")
     parts.append("<div class='grid2'>")
     parts.append(
         "<div class='card'><h3>三个会直接改变结论的口径陷阱</h3><ul>"
@@ -169,7 +191,7 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
     )
     parts.append("</div>")
 
-    parts.append("<h2>二、收入从哪来：三支柱 + 价格带错位</h2>")
+    parts.append("<h2>三、收入从哪来：三支柱 + 价格带错位</h2>")
     parts.append("<p>" + f"15 个品类中，{cat['top3_names'][0]}、{cat['top3_names'][1]}、{cat['top3_names'][2]} 合计贡献 <b>{cat['top3_share']}%</b> GMV；"
                  + f"前 {cat['categories_above_80']} 个品类累计才越过 80%。但订单最多的并非这三个高客单品类，而是食品生鲜等中低价品类——"
                    "收入与订单量分布明显分离，用单一销量指标分配资源会错配。</p>")
@@ -180,7 +202,7 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
                    "这意味着 600–1500 元是最适合做满减凑单的跃迁带，而高价带要先解决售后成本。</p>")
     parts.append(figure("02_price_bands.png", "图 2 · 价格带订单、GMV 与退款率"))
 
-    parts.append("<h2>三、漏在哪：双榜错位与退款排查</h2>")
+    parts.append("<h2>四、漏在哪：双榜错位与退款排查</h2>")
     parts.append("<div class='grid2'>")
     parts.append(
         "<div class='card'><h3>销量榜与销售额榜几乎不重合</h3><p>两榜 TOP10 仅重合 <b>"
@@ -202,7 +224,7 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
     )
     parts.append(figure("03_refund_matrix.png", "图 3 · 商品成交单量 × 退款率分布"))
 
-    parts.append("<h2>四、谁在买：复购形态与客群价值</h2>")
+    parts.append("<h2>五、谁在买：复购形态与客群价值</h2>")
     parts.append("<p>" + f"同一 SKU 复购订单对只有 <b>{m['repurchase']['repeat_sku_pairs']}</b> 对，人均 {m['repurchase']['avg_orders_per_buyer']} 单对应 "
                  + f"{m['repurchase']['avg_sku_per_buyer']} 个不同商品，<b>{m['repurchase']['buyers_with_multi_category']}%</b> 的买家跨过多个品类。"
                    "这说明用户复购的是品类需求而非固定单品，召回策略应围绕品类展开。画像维度同样需要克制："
@@ -229,10 +251,6 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
     parts.append(table(["客群", "人数", "人数占比", "GMV 占比", "平均 R(天)", "平均 F(单)", "平均 M(元)"],
                        [[f"客群{x['rank']}", f"{x['users']:,}", f"{x['user_share']}%", f"{x['gmv_share']}%",
                          x["avg_r"], x["avg_f"], f"{x['avg_m']:,.0f}"] for x in km["profiles"]]))
-
-    parts.append("<h2>五、行动方案与优先级</h2>")
-    parts.append(table(["优先级", "动作", "数据依据", "落地方式", "预期影响", "衡量指标"],
-                       [[f'<span class="pill {r[0].lower()}">{r[0]}</span>'] + r[1:] for r in actions]))
 
     parts.append("<h2>六、口径校验</h2>")
     parts.append("<p>以下恒等式全部由管线自动断言，任一不通过即中止报告生成。</p>")
