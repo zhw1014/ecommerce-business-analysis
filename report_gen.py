@@ -1,7 +1,7 @@
 """商业分析报告生成器。
 
 读取 pipeline.py 产出的 output/metrics.json、output/charts/*.png，
-以及 dashboard_gen.py 产出的 assets/board/*.png，
+以及 dashboard_pbi.py 产出的 assets/powerbi/*.png，
 生成 output/商业分析报告.html 与 output/action_plan.csv。
 
 运行：python report_gen.py
@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "output"
 CHARTS = OUT / "charts"
 BOARD = ROOT / "assets" / "board"
+PBI = ROOT / "assets" / "powerbi"
 
 
 def img_b64(path: Path) -> str:
@@ -263,13 +264,13 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
                        [[x["name"], '<span class="ok">通过</span>' if x["passed"] else "未通过", x["detail"]]
                         for x in m["checks"]]))
 
-    parts.append("<h2>附：三页经营看板</h2>")
+    parts.append("<h2>附：三页 Power BI 风格经营看板</h2>")
     for name, caption in [
-        ("p1_overview.png", "看板 1/3 · 经营总览"),
-        ("p2_product_refund.png", "看板 2/3 · 商品与退款"),
-        ("p3_customer.png", "看板 3/3 · 客群分层"),
+        ("p1_overview.png", "看板 1/3 · 大盘概览"),
+        ("p2_refund.png", "看板 2/3 · 退款结构"),
+        ("p3_rfm.png", "看板 3/3 · RFM 客户分层"),
     ]:
-        parts.append(figure(BOARD / name, caption))
+        parts.append(figure(PBI / name, caption))
 
     parts.append("<footer>数据来源：阿里云天池公开数据集 E-commerce Transactions</footer>")
     parts.append("</div></body></html>")

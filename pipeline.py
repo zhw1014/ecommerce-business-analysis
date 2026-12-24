@@ -235,6 +235,17 @@ def product_analysis(o: pd.DataFrame, deal: pd.DataFrame, products: pd.DataFrame
              "refunds": int(r.refunds), "refund_rate": round(float(r.refund_rate * 100), 2)}
             for k, r in watch.head(10).iterrows()
         ],
+        "refund_points": [
+            {"category": r.category, "units": int(r.units), "deal_orders": int(r.deal_orders),
+             "refunds": int(r.refunds), "refund_rate": round(float(r.refund_rate * 100), 2),
+             "watch": bool(r.deal_orders >= avg_orders and r.refund_rate >= all_refund_rate * 1.2)}
+            for _, r in p[p.refunds > 0].iterrows()
+        ],
+        "refund_by_category": [
+            {"category": k, "refunds": int(v)}
+            for k, v in p.groupby("category").refunds.sum().sort_values(ascending=False).items()
+        ],
+        "products_with_refund": int((p.refunds > 0).sum()),
         "all_product_frame": p,
     }
 
@@ -408,6 +419,45 @@ def kmeans_analysis(rfm: pd.DataFrame) -> dict:
     }
 
 
+ACTION_ORDER = ["浏览", "点击", "收藏", "加购"]
+
+
+def behavior_analysis(behaviors: pd.DataFrame) -> dict:
+    """行为漏斗：同一 user×product 组合内的并列覆盖 vs 严格时间序贯。"""
+    b = behaviors.assign(t=pd.to_datetime(behaviors.behavior_time))
+    piv = b.groupby(["user_id", "product_id", "behavior_type"]).t.min().unstack("behavior_type")
+    piv = piv.reindex(columns=ACTION_ORDER)
+    browse = piv["浏览"].notna()
+    n_browse = int(browse.sum())
+
+    # 并列：组合内出现过该行为即可，不看先后
+    parallel = {a: int(piv[a].notna().sum()) for a in ACTION_ORDER}
+    # 序贯：要求前置行为全部出现，且时间严格递增
+    seq = {"浏览": browse}
+    seq["点击"] = seq["浏览"] & piv["点击"].notna() & (piv["浏览"] < piv["点击"])
+    seq["收藏"] = seq["点击"] & piv["收藏"].notna() & (piv["点击"] < piv["收藏"])
+    seq["加购"] = seq["收藏"] & piv["加购"].notna() & (piv["收藏"] < piv["加购"])
+
+    notes = {"浏览": "全部组合，作分母", "点击": "浏览后又点击",
+             "收藏": "浏览→点击→收藏", "加购": "四步全部走完"}
+    steps = [
+        {"order": i + 1, "action": a,
+         "parallel_pairs": parallel[a],
+         "parallel_share": round(parallel[a] / n_browse * 100, 2),
+         "seq_pairs": int(seq[a].sum()),
+         "seq_share": round(int(seq[a].sum()) / n_browse * 100, 2),
+         "note": notes[a]}
+        for i, a in enumerate(ACTION_ORDER)
+    ]
+    return {
+        "pairs": int(piv.shape[0]),
+        "browse_pairs": n_browse,
+        "multi_action_pairs": int((piv.notna().sum(axis=1) > 1).sum()),
+        "seq_complete": int(seq["加购"].sum()),
+        "steps": steps,
+    }
+
+
 def reconcile(t: dict, deal: pd.DataFrame, core: dict, cat: dict, prod: dict, rfm: dict, km: dict) -> list[dict]:
     o, u, b = t["orders"], t["users"], t["behaviors"]
     checks = []
@@ -541,6 +591,7 @@ def main() -> None:
     demo = demographic_analysis(deal, t["users"])
     rfm = rfm_analysis(t["orders"], t["users"], deal)
     km = kmeans_analysis(rfm["frame"])
+    behavior = behavior_analysis(t["behaviors"])
     checks = reconcile(t, deal, core, cat, prod, rfm, km)
     make_charts(cat, prod, rfm, km)
 
@@ -553,6 +604,7 @@ def main() -> None:
         "demographic": demo,
         "rfm": {k: v for k, v in rfm.items() if k != "frame"},
         "kmeans": km,
+        "behavior": behavior,
         "checks": checks,
     }
     (OUT / "metrics.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -560,6 +612,7 @@ def main() -> None:
     print(f"GMV {core['gmv']:,.2f} | 成交 {core['deal_orders']} 单 | 退款率 {core['refund_rate']}%")
     print(f"品类 {cat['count']} 个，TOP3 {cat['top3_share']}% | 双榜重合 {prod['top10_overlap']} 个")
     print(f"RFM 重点客群 {rfm['important_user_share']}% 人贡献 {rfm['important_gmv_share']}% GMV")
+    print(f"行为组合 {behavior['pairs']:,} 个，严格四步走完 {behavior['seq_complete']} 个")
     print(f"K-means 最优 k={km['best_k']}，图表 6 张，校验 {sum(c['passed'] for c in checks)}/{len(checks)} 通过")
     failed = [c["name"] for c in checks if not c["passed"]]
     if failed:
