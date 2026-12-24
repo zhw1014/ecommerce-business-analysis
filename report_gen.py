@@ -259,9 +259,7 @@ footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(
                        [[x["name"], '<span class="ok">通过</span>' if x["passed"] else "未通过", x["detail"]]
                         for x in m["checks"]]))
 
-    parts.append("<footer>数据来源：阿里云天池公开数据集 E-commerce Transactions（6 张表，59,000 行）。"
-                 "分析窗口 2025-09-06 ~ 2026-03-05。全部指标由 pipeline.py 从原始 CSV 实算，"
-                 "可用 <code>python pipeline.py &amp;&amp; python report_gen.py</code> 一键复现。</footer>")
+    parts.append("<footer>数据来源：阿里云天池公开数据集 E-commerce Transactions</footer>")
     parts.append("</div></body></html>")
     return "".join(parts)
 
