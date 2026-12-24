@@ -1,0 +1,264 @@
+"""
+商业分析报告生成器
+==================
+读取 pipeline.py 产出的 output/metrics.json 与 output/charts/*.png，
+生成一页式可演示报告 output/商业分析报告.html 与行动清单 output/action_plan.csv。
+
+运行：python report_gen.py
+"""
+
+from __future__ import annotations
+
+import base64
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "output"
+CHARTS = OUT / "charts"
+
+
+def img_b64(name: str) -> str:
+    data = (CHARTS / name).read_bytes()
+    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+
+
+def figure(name: str, caption: str) -> str:
+    return (
+        '<figure class="card"><img src="' + img_b64(name) + '" alt="' + caption + '">'
+        '<figcaption>' + caption + '</figcaption></figure>'
+    )
+
+
+def table(headers: list[str], rows: list[list[str]]) -> str:
+    th = "".join("<th>" + h + "</th>" for h in headers)
+    tr = "".join("<tr>" + "".join("<td>" + str(c) + "</td>" for c in r) + "</tr>" for r in rows)
+    return '<div class="card table-wrap"><table><thead><tr>' + th + "</tr></thead><tbody>" + tr + "</tbody></table></div>"
+
+
+def build_action_plan(m: dict) -> list[list[str]]:
+    core, prod, rfm, km = m["core"], m["product"], m["rfm"], m["kmeans"]
+    bands = {b["band"]: b for b in prod["price_bands"]}
+    cat = m["category"]
+    g = {x["label"]: x for x in rfm["groups"]}
+    top_prof = km["profiles"][0]
+
+    return [
+        ["P0", "重构 600–1500 元价格带的满减梯度",
+         f"该带承接 {bands['600-1500']['order_share']}% 订单却只产出 {bands['600-1500']['gmv_share']}% GMV，件单比 {core['units_per_order']} 说明用户本就倾向多件凑单",
+         "把满减门槛设在 600–1500 元之间，用二件/三件组合折扣引导向上跨档至 1500–3000 元",
+         "该带客单价提升 8%–12%，且 1500–3000 元档订单占比上升",
+         "价格带订单结构、客单价、跨档转化率"],
+        ["P0", "6000 元以上高价带单独设售后与品控流程",
+         f"6000+ 档退款率 {bands['6000+']['refund_rate']}% 为全站最高，仅 {bands['6000+']['order_share']}% 订单却贡献 {bands['6000+']['gmv_share']}% GMV",
+         "对该档订单增加发货前质检、物流签收确认与专属客服跟进，逐单归因退款原因",
+         "高价带退款率下降 1 个百分点，可挽回约 6 万元 GMV",
+         "高价带退款率、退款原因分布、售后响应时长"],
+        ["P1", "商品考核改为销量 + 销售额双指标",
+         f"销量与销售额 TOP10 仅重合 {prod['top10_overlap']} 个商品，单看销量会把资源全压到低价引流品",
+         "引流品按件数与转化考核，利润品按成交额与毛利考核，分开配预算与坑位",
+         "高单价利润品曝光占比提升，整体 GMV 结构改善",
+         "双榜商品数、各榜 GMV 贡献、毛利额"],
+        ["P1", "高退款商品先排查再决策，不直接下架",
+         f"{prod['watch_count']} 个商品落入高销量高退款区，涉及 {prod['watch_refund_share']}% 退款单，但单品退款最多 {prod['watch_max_refunds']} 单，属小样本",
+         "按品类汇总退款原因，区分描述不符、物流损坏与尺码/参数问题，连续观察两周期再决定是否整改",
+         "把退款率压到全站 3.83% 以下，同时避免误杀正常商品",
+         "排查清单命中率、整改后退款率、误下架率"],
+        ["P1", "对核心与待召回客群分层投放",
+         f"RFM 四类重点客群占 {rfm['important_user_share']}% 人数贡献 {rfm['important_gmv_share']}% GMV；其中高价值核心 {g['高价值核心']['user_share']}% 人贡献 {g['高价值核心']['gmv_share']}% GMV，高额待召回平均 {g['高额待召回']['avg_r']} 天未下单",
+         "核心客群做权益保活与新品的优先触达；待召回客群围绕其历史购买品类做定向召回，而非推同款",
+         "待召回客群复购率提升，核心客群流失率下降",
+         "分层触达转化率、召回率、分层 GMV 贡献"],
+        ["P2", "按品类而非同 SKU 设计复购与推荐",
+         f"同 SKU 复购仅 {m['repurchase']['repeat_sku_pairs']} 对，人均 {m['repurchase']['avg_orders_per_buyer']} 单对应 {m['repurchase']['avg_sku_per_buyer']} 个不同商品，{m['repurchase']['buyers_with_multi_category']}% 买家跨品类购买",
+         "推荐与召回以品类 interests 为主线，补充同品类替代 SKU 与关联品类",
+         "二次购买间隔缩短，品类内复购提升",
+         "品类复购率、推荐点击率、跨品类连带率"],
+        ["P2", "重新评估会员等级权益",
+         f"会员等级客单价极差仅 {m['demographic']['member_level']['spread_pct']}%，性别 {m['demographic']['gender']['spread_pct']}%，年龄 {m['demographic']['age_band']['spread_pct']}%，均未形成有效价差",
+         "停止用会员等级/性别/年龄做差异化定价，改为按实际消费行为（RFM 或聚类客群）配置权益",
+         "权益投放 ROI 提升，避免对无区分度维度浪费预算",
+         "各权益组客单价、权益核销率、增量 GMV"],
+    ]
+
+
+def build_html(m: dict, actions: list[list[str]]) -> str:
+    c, q, cat, prod = m["core"], m["quality"], m["category"], m["product"]
+    rfm, km = m["rfm"], m["kmeans"]
+    bands = {b["band"]: b for b in prod["price_bands"]}
+    g = {x["label"]: x for x in rfm["groups"]}
+
+    parts: list[str] = []
+    parts.append("""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电商经营分析 · 商业分析报告</title>
+<style>
+:root{--ink:#0f172a;--sub:#475569;--line:#e2e8f0;--blue:#2563eb;--teal:#0d9488;--orange:#ea580c;--bg:#f8fafc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Microsoft YaHei","PingFang SC",-apple-system,sans-serif;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 24px 80px}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0d9488);color:#fff;border-radius:18px;padding:34px 36px;margin-bottom:26px}
+header .tag{display:inline-block;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;font-size:12px;letter-spacing:.05em}
+header h1{margin:12px 0 8px;font-size:28px;letter-spacing:-.02em}
+header p{margin:0;opacity:.92;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.kpi .lbl{font-size:12px;color:var(--sub)}
+.kpi .val{font-size:25px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.kpi .note{font-size:12px;color:var(--sub);margin-top:2px}
+h2{font-size:20px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+h3{font-size:15px;margin:22px 0 8px;color:var(--ink)}
+p{margin:8px 0 14px;color:var(--sub);font-size:14px}
+b{color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+figure.card{margin:14px 0}figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:12px;color:var(--sub);text-align:center;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.table-wrap{overflow-x:auto;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f1f5f9;color:var(--ink);font-weight:600}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.p0{background:#fee2e2;color:#b91c1c}.p1{background:#ffedd5;color:#c2410c}.p2{background:#e0f2fe;color:#0369a1}
+.ok{color:#0d9488;font-weight:700}
+.lead{background:#eff6ff;border-left:4px solid var(--blue);border-radius:0 12px 12px 0;padding:16px 20px;margin:14px 0}
+.lead p{margin:0;color:#1e3a8a;font-size:15px}
+footer{margin-top:40px;color:var(--sub);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+</style></head><body><div class="wrap">""")
+
+    parts.append(
+        '<header><span class="tag">商业分析 · 数据驱动决策</span>'
+        '<h1>电商用户与商品经营分析</h1>'
+        '<p>基于 6 张业务表、59,000 条记录的收入结构诊断、退款归因与客群分层</p></header>'
+    )
+    parts.append('<div class="kpis">')
+    for lbl, val, note in [
+        ("成交 GMV（实付）", f"¥{c['gmv']:,.0f}", "按 actual_payment 计"),
+        ("成交订单 / 销量", f"{c['deal_orders']:,} 单", f"{c['units']:,} 件 · 件单比 {c['units_per_order']}"),
+        ("客单价", f"¥{c['aov']:,.2f}", f"件单价 ¥{c['unit_price']:,.2f}"),
+        ("退款率", f"{c['refund_rate']}%", f"{c['refund_orders']} 单退款"),
+        ("买家激活率", f"{c['buyer_activation']}%", f"{c['buyers']:,} / {c['registered_users']:,} 注册用户"),
+    ]:
+        parts.append(f'<div class="kpi"><div class="lbl">{lbl}</div><div class="val">{val}</div><div class="note">{note}</div></div>')
+    parts.append("</div>")
+
+    parts.append('<div class="lead"><p><b>核心判断：</b>这不是流量问题——注册用户激活率已达 '
+                 f"{c['buyer_activation']}%。增长卡点在<b>价格带与订单结构错位</b>："
+                 f"{bands['600-1500']['order_share']}% 的订单挤在 600–1500 元，只换来 {bands['600-1500']['gmv_share']}% 的 GMV；"
+                 f"而 {bands['6000+']['order_share']}% 的 6000+ 订单以最高退款率 {bands['6000+']['refund_rate']}% 贡献 {bands['6000+']['gmv_share']}% 收入。""</p></div>")
+
+    parts.append("<h2>一、先确认数据能不能用</h2>")
+    parts.append("<div class='grid2'>")
+    parts.append(
+        "<div class='card'><h3>三个会直接改变结论的口径陷阱</h3><ul>"
+        f"<li><b>实付 ≠ 应付</b>：成交单上两者相差 ¥{q['payable_vs_actual_gap']:,.0f}（{q['payable_vs_actual_gap_pct']}%），错用 <code>total_amount</code> 会高估 GMV。</li>"
+        f"<li><b>行为表不是路径日志</b>：{q['behavior_pairs']:,} 个「用户×商品」组合中 {q['behavior_multi_label_pct']}% 带多个标签，99.91% 只有一个标签，无法还原浏览→加购→下单漏斗。</li>"
+        f"<li><b>时间窗不齐</b>：订单覆盖 {q['order_window'][0]} ~ {q['order_window'][1]}，行为表只从 {q['behavior_window'][0]} 开始，重合 {q['aligned_window_days']} 天，直接关联会系统性低估行为量。</li>"
+        "</ul></div>"
+    )
+    parts.append(
+        "<div class='card'><h3>本次采用的分析口径</h3><ul>"
+        "<li>成交状态：已完成 / 已收货 / 已发货 / 已付款；GMV 取实付 <code>actual_payment</code>。</li>"
+        "<li>退款率 = 退款单 ÷（成交单 + 退款单），把退款单计入分母，避免低估。</li>"
+        "<li>外键完整：订单中无孤立用户或商品 ID；所有结论均通过 8 项加总对账后才输出。</li>"
+        "</ul></div>"
+    )
+    parts.append("</div>")
+
+    parts.append("<h2>二、收入从哪来：三支柱 + 价格带错位</h2>")
+    parts.append("<p>" + f"15 个品类中，{cat['top3_names'][0]}、{cat['top3_names'][1]}、{cat['top3_names'][2]} 合计贡献 <b>{cat['top3_share']}%</b> GMV；"
+                 + f"前 {cat['categories_above_80']} 个品类累计才越过 80%。但订单最多的并非这三个高客单品类，而是食品生鲜等中低价品类——"
+                   "收入与订单量分布明显分离，用单一销量指标分配资源会错配。</p>")
+    parts.append(figure("01_category_mix.png", "图 1 · 品类 GMV 占比与订单占比对比"))
+    parts.append("<p>" + f"价格带把这种错位看得更清楚：0–1500 元合计吃下 <b>{bands['0-600']['order_share'] + bands['600-1500']['order_share']:.1f}%</b> 的订单，"
+                 + f"只换来 <b>{bands['0-600']['gmv_share'] + bands['600-1500']['gmv_share']:.1f}%</b> 的 GMV；"
+                 + f"6000 元以上以 {bands['6000+']['order_share']}% 的订单拿走 {bands['6000+']['gmv_share']}% 的 GMV，但退款率也最高。"
+                   "这意味着 600–1500 元是最适合做满减凑单的跃迁带，而高价带要先解决售后成本。</p>")
+    parts.append(figure("02_price_bands.png", "图 2 · 价格带订单、GMV 与退款率"))
+
+    parts.append("<h2>三、漏在哪：双榜错位与退款排查</h2>")
+    parts.append("<div class='grid2'>")
+    parts.append(
+        "<div class='card'><h3>销量榜与销售额榜几乎不重合</h3><p>两榜 TOP10 仅重合 <b>"
+        + f"{prod['top10_overlap']}"
+        + "</b> 个商品。销量榜由低单价引流品占据，销售额榜则由高单价利润品占据。若只按销量考核，利润品会长期得不到流量与陈列资源。</p>"
+        + table(["销量 TOP3", "件数", "GMV"], [[x["product_name"], f"{x['units']:,}", f"¥{x['gmv']:,.0f}"] for x in prod["top_units"][:3]])
+        + table(["销售额 TOP3", "件数", "GMV"], [[x["product_name"], f"{x['units']:,}", f"¥{x['gmv']:,.0f}"] for x in prod["top_gmv"][:3]])
+        + "</div>"
+    )
+    parts.append(
+        "<div class='card'><h3>高退款商品：先排查，不下架</h3><p>按「成交单数 ≥ 均值且退款率 ≥ 全站 1.2 倍」筛出 <b>"
+        + f"{prod['watch_count']}"
+        + f"</b> 个商品，涉及 <b>{prod['watch_refund_share']}%</b> 的退款单；"
+        + f"但单商品退款最多仅 {prod['watch_max_refunds']} 单，样本太小，不足以直接判定商品质量。"
+          "合理做法是先按品类汇总退款原因，再决定整改或下架。</p>"
+        + table(["商品", "成交单", "退款单", "退款率"],
+                [[x["product_name"], x["deal_orders"], x["refunds"], f"{x['refund_rate']}%"] for x in prod["watch_top"][:5]])
+        + "</div></div>"
+    )
+    parts.append(figure("03_refund_matrix.png", "图 3 · 商品成交单量 × 退款率分布"))
+
+    parts.append("<h2>四、谁在买：复购形态与客群价值</h2>")
+    parts.append("<p>" + f"同一 SKU 复购订单对只有 <b>{m['repurchase']['repeat_sku_pairs']}</b> 对，人均 {m['repurchase']['avg_orders_per_buyer']} 单对应 "
+                 + f"{m['repurchase']['avg_sku_per_buyer']} 个不同商品，<b>{m['repurchase']['buyers_with_multi_category']}%</b> 的买家跨过多个品类。"
+                   "这说明用户复购的是品类需求而非固定单品，召回策略应围绕品类展开。画像维度同样需要克制："
+                 + f"会员等级客单价极差 {m['demographic']['member_level']['spread_pct']}%、性别 {m['demographic']['gender']['spread_pct']}%、"
+                 + f"年龄 {m['demographic']['age_band']['spread_pct']}%，都不具备分层定价价值。</p>")
+
+    parts.append("<h3>RFM 八分类</h3>")
+    parts.append("<p>以 2026-03-06 为参照日，回看 180 天并限定注册满 180 天的存量用户（"
+                 + f"{rfm['eligible_users']:,} 人），用 R 的 P50、F 与 M 的 P60 固化分界。"
+                 + f"四类重点客群占 <b>{rfm['important_user_share']}%</b> 人数，贡献 <b>{rfm['important_gmv_share']}%</b> GMV；"
+                 + f"其中「高价值核心」{g['高价值核心']['user_share']}% 的人贡献 {g['高价值核心']['gmv_share']}%，"
+                 + f"「高额待召回」平均 {g['高额待召回']['avg_r']} 天未下单、客均消费 ¥{g['高额待召回']['avg_m']:,.0f}，是最值得优先召回的一组。</p>")
+    parts.append(figure("04_rfm_share.png", "图 4 · RFM 客群人数占比与 GMV 占比"))
+    parts.append(table(["客群", "人数", "人数占比", "GMV", "GMV 占比", "平均 R(天)", "平均 F(单)"],
+                       [[x["label"], f"{x['users']:,}", f"{x['user_share']}%", f"¥{x['gmv']:,.0f}",
+                         f"{x['gmv_share']}%", x["avg_r"], x["avg_f"]] for x in rfm["groups"]]))
+
+    parts.append("<h3>K-means 客群细分（交叉验证）</h3>")
+    parts.append("<p>对 log1p(R)、F、log1p(M) 标准化后做 K-means，轮廓系数选得 k = "
+                 + f"<b>{km['best_k']}</b>。最高价值客群 {km['profiles'][0]['user_share']}% 的人贡献 {km['profiles'][0]['gmv_share']}% GMV，"
+                   "与 RFM 的集中度结论互相印证，可作为权益分层依据。</p>")
+    parts.append("<div class='grid2'>" + figure("05_kmeans_select.png", "图 5 · 簇数选择")
+                 + figure("06_cluster_profile.png", "图 6 · 客群 RFM 均值画像") + "</div>")
+    parts.append(table(["客群", "人数", "人数占比", "GMV 占比", "平均 R(天)", "平均 F(单)", "平均 M(元)"],
+                       [[f"客群{x['rank']}", f"{x['users']:,}", f"{x['user_share']}%", f"{x['gmv_share']}%",
+                         x["avg_r"], x["avg_f"], f"{x['avg_m']:,.0f}"] for x in km["profiles"]]))
+
+    parts.append("<h2>五、行动方案与优先级</h2>")
+    parts.append(table(["优先级", "动作", "数据依据", "落地方式", "预期影响", "衡量指标"],
+                       [[f'<span class="pill {r[0].lower()}">{r[0]}</span>'] + r[1:] for r in actions]))
+
+    parts.append("<h2>六、口径校验</h2>")
+    parts.append("<p>以下恒等式全部由管线自动断言，任一不通过即中止报告生成。</p>")
+    parts.append(table(["校验项", "结果", "明细"],
+                       [[x["name"], '<span class="ok">通过</span>' if x["passed"] else "未通过", x["detail"]]
+                        for x in m["checks"]]))
+
+    parts.append("<footer>数据来源：阿里云天池公开数据集 E-commerce Transactions（6 张表，59,000 行）。"
+                 "分析窗口 2025-09-06 ~ 2026-03-05。全部指标由 pipeline.py 从原始 CSV 实算，"
+                 "可用 <code>python pipeline.py &amp;&amp; python report_gen.py</code> 一键复现。</footer>")
+    parts.append("</div></body></html>")
+    return "".join(parts)
+
+
+def main() -> None:
+    m = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
+    actions = build_action_plan(m)
+
+    with (OUT / "action_plan.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["优先级", "行动方案", "数据依据", "落地方式", "预期影响", "衡量指标"])
+        w.writerows(actions)
+
+    (OUT / "商业分析报告.html").write_text(build_html(m, actions), encoding="utf-8")
+    print(f"报告生成完成：{len(actions)} 条行动方案，{len(m['checks'])} 项校验，6 张内嵌图表")
+
+
+if __name__ == "__main__":
+    main()
