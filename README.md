@@ -20,7 +20,7 @@
 
 - Python：`pandas`、`numpy` 做清洗与指标计算，`matplotlib` 画分析图和三页经营看板（Power BI 视觉规范：主题色、卡片布局、口径副标），`scikit-learn` 做 K-means 聚类与轮廓系数选 k
 - SQL：3 份 MySQL 8.0 只读脚本（CTE、窗口函数、条件聚合）
-- BI：三页 Power BI 风格看板（大盘概览 / 退款结构 / RFM 客户分层），配套 `powerbi/theme.json` 主题、`powerbi/measures.dax` 度量与 `powerbi/搭建说明.md`
+- BI：`powerbi/电商经营分析看板.pbix` 为 Power BI Desktop 成品（3 页：大盘概览 / 退款结构 / RFM 客户分层，含 12 个 DAX 度量值，数据已内嵌，打开即用），另有 `powerbi/previews/` 三页截图、`powerbi/theme.json` 主题、`powerbi/measures.dax` 度量清单与 `powerbi/搭建说明.md`
 - 方法：口径审计、帕累托、价格带分层、商品双榜与退款矩阵、复购形态、RFM 八分类、K-means 客群细分、行为漏斗（并列 vs 严格序贯）、8 项恒等式对账
 
 ## 复现
@@ -43,7 +43,7 @@ python report_gen.py      # 一页式 HTML 报告与行动方案 CSV
 | `dashboard_gen.py` | 早期自有风格看板生成器（产出在 `assets/board/`，报告不再使用） |
 | `report_gen.py` | 从 `metrics.json` 生成 HTML 报告与行动方案 CSV |
 | `sql/` | 3 份 MySQL 8.0 只读脚本：总览与品类、商品诊断、客户价值 |
-| `powerbi/` | Power BI 配套：主题 `theme.json`、DAX 度量 `measures.dax`、`搭建说明.md` |
+| `powerbi/` | `电商经营分析看板.pbix`（Power BI Desktop 成品）、`previews/` 三页截图、主题 `theme.json`、DAX 度量 `measures.dax`、`搭建说明.md` |
 | `data/` | 6 张原始 CSV（59,000 行，未清洗） |
 | `output/商业分析报告.html` | 一页式报告，结论与行动方案置顶，图表与 Power BI 风格看板内嵌 |
 | `output/action_plan.csv` | 7 条行动方案（优先级 / 数据依据 / 落地方式 / 预期影响 / 衡量指标） |
