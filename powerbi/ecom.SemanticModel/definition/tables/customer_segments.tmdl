@@ -1,0 +1,166 @@
+table customer_segments
+	lineageTag: dece83d8-b48e-40c6-a8c5-f094ef8cf699
+
+	measure '成交 GMV' = CALCULATE(SUM(fact_orders[actual_payment]), fact_orders[order_status] IN {"已完成", "已收货", "已发货", "已付款"})
+		formatString: #,0
+		lineageTag: 7f0340ec-1cb1-4bf3-a6a8-bda811a4abe1
+
+	measure 成交单量 = CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] IN {"已完成","已收货","已发货","已付款"})
+		formatString: #,0
+		lineageTag: c02c1911-c48a-4297-be6e-473850ebfbb9
+
+	measure 客单价 = DIVIDE([成交 GMV], [成交单量])
+		formatString: #,0.00
+		lineageTag: 65964e92-4225-494b-9b2b-472088058fdc
+
+	measure 退款单量 = CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] = "已退款")
+		formatString: #,0
+		lineageTag: bb66235c-974d-4fc0-a255-82d20fc14f0e
+
+	measure 退款率 = DIVIDE([退款单量], [成交单量] + [退款单量])
+		formatString: 0.00%
+		lineageTag: e4b77b51-6dfb-489f-a407-2d4d15cdcfe9
+
+	measure 销量件数 = CALCULATE(SUM(fact_orders[quantity]), fact_orders[order_status] IN {"已完成","已收货","已发货","已付款"})
+		formatString: #,0
+		lineageTag: e12250b3-7f39-40d6-9ae8-fbc5136a323d
+
+	measure 商品退款率 = DIVIDE(CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] = "已退款"), CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] IN {"已完成","已收货","已发货","已付款"}) + CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] = "已退款"))
+		formatString: 0.00%
+		lineageTag: f5c16e02-ba97-44c2-bf43-d27491ea521a
+
+	measure 客群人数 = COUNTROWS(customer_segments)
+		formatString: #,0
+		lineageTag: d742bb2b-8e61-40cf-b0ee-6890a24ef78e
+
+	measure '客群 GMV' = SUM(customer_segments[M])
+		formatString: #,0
+		lineageTag: f694a8cb-3837-498f-9723-ef3c5f4347c3
+
+	measure 人数占比 = DIVIDE([客群人数], CALCULATE([客群人数], ALL(customer_segments)))
+		formatString: 0.0%
+		lineageTag: ea43b2dd-b06b-4de4-ba3f-dac1bfe28fa5
+
+	measure 'GMV 占比' = DIVIDE([客群 GMV], CALCULATE([客群 GMV], ALL(customer_segments)))
+		formatString: 0.0%
+		lineageTag: a1cda2fe-b773-4dc6-8dda-87e559e9b040
+
+	measure '人均 GMV' = DIVIDE([客群 GMV], [客群人数])
+		formatString: #,0
+		lineageTag: 2aa60415-c1dc-415e-8ae2-b7cc3f462178
+
+	measure 'GMV 累计占比' = VAR cur = [成交 GMV] VAR t = ADDCOLUMNS(ALLSELECTED(dim_products[category]), "@g", CALCULATE([成交 GMV])) RETURN DIVIDE(SUMX(FILTER(t, [@g] >= cur), [@g]), SUMX(t, [@g]))
+		formatString: 0.0%
+		lineageTag: ba3df8f8-4ac4-4f32-9a53-45094f273e0b
+
+	measure '单量占比' = DIVIDE([成交单量], CALCULATE([成交单量], ALLSELECTED(dim_products)))
+		formatString: 0.0%
+		lineageTag: d13f5d52-64ee-4d1c-8ee7-45c788ab8ff0
+
+	measure '成交 GMV 文本' = FORMAT([成交 GMV], "¥#,##0")
+		lineageTag: 1df4dee2-f14c-445a-a611-24d9c014c494
+
+	measure '成交单量 文本' = FORMAT([成交单量], "#,##0")
+		lineageTag: 6d18f7fb-8d7c-4bc5-ada5-ec232ae7c002
+
+	measure '客单价 文本' = FORMAT([客单价], "¥#,##0.00")
+		lineageTag: da77b7dd-608e-4241-bc28-8d3166e27a8d
+
+	measure '退款率 文本' = FORMAT([退款率], "0.00%")
+		lineageTag: 3c9e4de0-a49c-4415-ab87-d6dd8c6f82b6
+
+	column user_id
+		dataType: string
+		lineageTag: 44ab583d-a7ca-412e-a3aa-0e8fe475eb6d
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column R
+		dataType: int64
+		formatString: 0
+		lineageTag: d28cf8bb-2545-4ddd-b596-fca147e9b1f3
+		summarizeBy: sum
+		sourceColumn: R
+
+		annotation SummarizationSetBy = Automatic
+
+	column F
+		dataType: int64
+		formatString: 0
+		lineageTag: ee9bc0d6-cfea-43b5-ae68-14e5b1d977be
+		summarizeBy: sum
+		sourceColumn: F
+
+		annotation SummarizationSetBy = Automatic
+
+	column M
+		dataType: double
+		lineageTag: fd048569-ac45-40fe-a02e-83d24633efeb
+		summarizeBy: sum
+		sourceColumn: M
+
+		annotation SummarizationSetBy = Automatic
+
+	column RFM编码
+		dataType: string
+		lineageTag: 7318d503-c12a-42bb-b809-ed03975ae7b4
+		summarizeBy: none
+		sourceColumn: RFM编码
+
+		annotation SummarizationSetBy = Automatic
+
+	column 客群标签
+		dataType: string
+		lineageTag: 0ae7641a-7aba-4d15-963d-ea887547c302
+		summarizeBy: none
+		sourceColumn: 客群标签
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 544f3f53-711e-4a7a-ac7a-b8b8791e40ab
+		summarizeBy: sum
+		sourceColumn: cluster_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column R分层 = SWITCH(TRUE(), customer_segments[R] <= 7, "R5 最近", customer_segments[R] <= 30, "R4 较近", customer_segments[R] <= 60, "R3 中期", customer_segments[R] <= 120, "R2 较久", "R1 流失")
+		dataType: string
+		lineageTag: 9d9db48e-e079-4c34-b122-e85db3167022
+		summarizeBy: none
+		sortByColumn: R分层排序
+
+	column R分层排序 = SWITCH(TRUE(), customer_segments[R] <= 7, 5, customer_segments[R] <= 30, 4, customer_segments[R] <= 60, 3, customer_segments[R] <= 120, 2, 1)
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e10bf87-7b59-48a8-8005-d8f7fc066517
+		summarizeBy: none
+
+	column F分层 = SWITCH(TRUE(), customer_segments[F] <= 1, "F1 单次", customer_segments[F] <= 2, "F2 低频", customer_segments[F] <= 4, "F3 中频", customer_segments[F] <= 7, "F4 高频", "F5 极高频")
+		dataType: string
+		lineageTag: 2d44e04b-01ad-46a1-887a-cac0e2036429
+		summarizeBy: none
+		sortByColumn: F分层排序
+
+	column F分层排序 = SWITCH(TRUE(), customer_segments[F] <= 1, 1, customer_segments[F] <= 2, 2, customer_segments[F] <= 4, 3, customer_segments[F] <= 7, 4, 5)
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c12111b-3205-426e-af20-91f88622243a
+		summarizeBy: none
+
+	partition customer_segments = m
+		mode: import
+		source =
+				let
+				  源 = Csv.Document(File.Contents("C:\Users\curry\WorkBuddy\2026-12-24-19-06-19\ecommerce_analysis\output\customer_segments.csv"), [Delimiter = ",", Columns = 7, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  已提升标题 = Table.PromoteHeaders(源, [PromoteAllScalars = true]),
+				  已更改列类型 = Table.TransformColumnTypes(已提升标题, {{"user_id", type text}, {"R", Int64.Type}, {"F", Int64.Type}, {"M", type number}, {"RFM编码", type text}, {"客群标签", type text}, {"cluster_rank", Int64.Type}}, "zh-Hans")
+				in
+				  已更改列类型
+
+	annotation PBI_ResultType = Table
+

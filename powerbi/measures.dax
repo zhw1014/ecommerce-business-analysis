@@ -1,92 +1,100 @@
 -- ============================================================
--- 电商经营分析看板 · DAX 度量值
--- 适用：Power BI Desktop。模型由 data/ 下 6 张 CSV 导入后建立：
---   fact_orders[product_id] -> dim_products[product_id]
---   fact_orders[user_id]    -> dim_users[user_id]
---   user_behaviors[product_id] -> dim_products[product_id]
---   user_behaviors[user_id]    -> dim_users[user_id]
--- 第 3 页可另导入 output/customer_segments.csv 作为 rfm_segments 表
---
--- 口径：
---   成交 = order_status ∈ {已完成, 已收货, 已发货, 已付款}，GMV 取 actual_payment
---   退款率 = 退款单 ÷（成交单 + 退款单）
+-- 电商经营分析看板 · DAX 度量值（与成品 pbix / PBIP 项目中的模型一致）
+-- 数据来源（ecommerce_analysis/data 与 output 下的 CSV）：
+--   fact_orders, dim_products, dim_users, user_behaviors, customer_segments
+-- 口径：成交 = order_status ∈ {已完成, 已收货, 已发货, 已付款}，GMV 取 actual_payment
+--       退款率 = 退款单 ÷（成交单 + 退款单）
 -- ============================================================
 
--- ---------- 一、大盘概览 ----------
+-- ---------- customer_segments ----------
 
 成交 GMV =
-CALCULATE(
-    SUM(fact_orders[actual_payment]),
-    fact_orders[order_status] IN { "已完成", "已收货", "已发货", "已付款" }
-)
+CALCULATE(SUM(fact_orders[actual_payment]), fact_orders[order_status] IN {"已完成", "已收货", "已发货", "已付款"})
+-- 格式: #,0
 
 成交单量 =
-CALCULATE(
-    DISTINCTCOUNT(fact_orders[order_id]),
-    fact_orders[order_status] IN { "已完成", "已收货", "已发货", "已付款" }
-)
+CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] IN {"已完成","已收货","已发货","已付款"})
+-- 格式: #,0
 
-销量件数 =
-CALCULATE(
-    SUM(fact_orders[quantity]),
-    fact_orders[order_status] IN { "已完成", "已收货", "已发货", "已付款" }
-)
-
-客单价 = DIVIDE([成交 GMV], [成交单量])
-
-件单价 = DIVIDE([成交 GMV], [销量件数])
+客单价 =
+DIVIDE([成交 GMV], [成交单量])
+-- 格式: #,0.00
 
 退款单量 =
-CALCULATE(
-    DISTINCTCOUNT(fact_orders[order_id]),
-    fact_orders[order_status] = "已退款"
-)
+CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] = "已退款")
+-- 格式: #,0
 
-退款率 = DIVIDE([退款单量], [成交单量] + [退款单量])
+退款率 =
+DIVIDE([退款单量], [成交单量] + [退款单量])
+-- 格式: 0.00%
 
--- ---------- 二、商品与退款 ----------
+销量件数 =
+CALCULATE(SUM(fact_orders[quantity]), fact_orders[order_status] IN {"已完成","已收货","已发货","已付款"})
+-- 格式: #,0
 
-商品成交单量 =
-CALCULATE(
-    DISTINCTCOUNT(fact_orders[order_id]),
-    fact_orders[order_status] IN { "已完成", "已收货", "已发货", "已付款" }
-)
+商品退款率 =
+DIVIDE(CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] = "已退款"), CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] IN {"已完成","已收货","已发货","已付款"}) + CALCULATE(DISTINCTCOUNT(fact_orders[order_id]), fact_orders[order_status] = "已退款"))
+-- 格式: 0.00%
 
-商品退款单量 =
-CALCULATE(
-    DISTINCTCOUNT(fact_orders[order_id]),
-    fact_orders[order_status] = "已退款"
-)
+客群人数 =
+COUNTROWS(customer_segments)
+-- 格式: #,0
 
--- 与全站同口径：退款单计入分母
-商品退款率 = DIVIDE([商品退款单量], [商品成交单量] + [商品退款单量])
+客群 GMV =
+SUM(customer_segments[M])
+-- 格式: #,0
 
--- 价格带：在 dim_products 新建计算列（按标价 price 分箱，与 pipeline.py 一致）
-价格带 =
-SWITCH(
-    TRUE(),
-    dim_products[price] < 600, "0-600",
-    dim_products[price] < 1500, "600-1500",
-    dim_products[price] < 3000, "1500-3000",
-    dim_products[price] < 6000, "3000-6000",
-    "6000+"
-)
+人数占比 =
+DIVIDE([客群人数], CALCULATE([客群人数], ALL(customer_segments)))
+-- 格式: 0.0%
 
--- ---------- 三、RFM 客户分层 ----------
--- 推荐直接导入 output/customer_segments.csv（4,631 位存量用户的 R/F/M 与客群标签）
+GMV 占比 =
+DIVIDE([客群 GMV], CALCULATE([客群 GMV], ALL(customer_segments)))
+-- 格式: 0.0%
 
-存量用户 =
-CALCULATE(
-    COUNTROWS(dim_users),
-    dim_users[registration_date] <= DATE(2025, 9, 6)
-)
+人均 GMV =
+DIVIDE([客群 GMV], [客群人数])
+-- 格式: #,0
 
-客群人数 = COUNTROWS(rfm_segments)
+GMV 累计占比 =
+VAR cur = [成交 GMV] VAR t = ADDCOLUMNS(ALLSELECTED(dim_products[category]), "@g", CALCULATE([成交 GMV])) RETURN DIVIDE(SUMX(FILTER(t, [@g] >= cur), [@g]), SUMX(t, [@g]))
+-- 格式: 0.0%
 
-客群 GMV = SUM(rfm_segments[M])
+单量占比 =
+DIVIDE([成交单量], CALCULATE([成交单量], ALLSELECTED(dim_products)))
+-- 格式: 0.0%
 
-人数占比 = DIVIDE([客群人数], CALCULATE([客群人数], ALL(rfm_segments)))
+成交 GMV 文本 =
+FORMAT([成交 GMV], "¥#,##0")
 
-GMV 占比 = DIVIDE([客群 GMV], CALCULATE([客群 GMV], ALL(rfm_segments)))
+成交单量 文本 =
+FORMAT([成交单量], "#,##0")
 
-人均 GMV = DIVIDE([客群 GMV], [客群人数])
+客单价 文本 =
+FORMAT([客单价], "¥#,##0.00")
+
+退款率 文本 =
+FORMAT([退款率], "0.00%")
+
+-- ---------- Top10销量（计算表：TOPN(10) 销量前 10 商品） ----------
+
+Top10销量值 =
+SUM('Top10销量'[销量])
+-- 格式: #,0
+
+-- ---------- Top10金额（计算表：TOPN(10) 成交额前 10 商品） ----------
+
+Top10金额值 =
+SUM('Top10金额'[金额])
+-- 格式: #,0
+
+-- ---------- 退款商品（计算表：448 个有退款记录的商品） ----------
+
+退款商品销量 =
+SUM('退款商品'[销量件数])
+-- 格式: #,0
+
+退款商品退款率 =
+SUM('退款商品'[商品退款率])
+-- 格式: 0.00%
+

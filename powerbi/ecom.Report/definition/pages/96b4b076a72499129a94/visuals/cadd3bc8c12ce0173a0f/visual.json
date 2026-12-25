@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "cadd3bc8c12ce0173a0f",
+  "position": {
+    "x": 16,
+    "y": 2,
+    "z": 9010,
+    "height": 32,
+    "width": 560,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "淘宝用户消费分析 · 大盘概览",
+                    "textStyle": {
+                      "fontSize": "17pt",
+                      "color": "#252423",
+                      "fontWeight": "bold",
+                      "fontFamily": "Microsoft YaHei"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

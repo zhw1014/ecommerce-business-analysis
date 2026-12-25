@@ -1,0 +1,51 @@
+table 退款商品
+	lineageTag: 9c7c9ae7-d13b-4e8f-9b82-da2d0bcf0f9e
+
+	measure 退款商品销量 = SUM('退款商品'[销量件数])
+		formatString: #,0
+		lineageTag: 8eb6a761-f1af-4f05-a21e-a3e65d84e7ef
+
+	measure 退款商品退款率 = SUM('退款商品'[商品退款率])
+		formatString: 0.00%
+		lineageTag: 50463ff4-8ebe-4cd9-b5d3-c9f3be1df241
+
+	column product_name
+		dataType: string
+		lineageTag: 381510f4-544d-4945-bf7c-24a736e2b1fc
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: product_name
+
+	column 销量件数
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8304f285-96d3-4e38-b0ca-81b20179d424
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: 销量件数
+
+	column 商品退款率
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 7c1d5dab-cc22-441b-a3ca-d1faed7f9ae2
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: 商品退款率
+
+	column 退款单量
+		dataType: int64
+		formatString: 0
+		lineageTag: a66f4afa-ad54-4203-af04-1c3ecec46e5b
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: 退款单量
+
+	partition 退款商品 = calculated
+		mode: import
+		source = ADDCOLUMNS(FILTER(VALUES(dim_products[product_name]), CALCULATE([退款单量]) > 0), "销量件数", CALCULATE([销量件数]), "商品退款率", CALCULATE([商品退款率]), "退款单量", CALCULATE([退款单量]))
+
+	annotation PBI_ResultType = Table

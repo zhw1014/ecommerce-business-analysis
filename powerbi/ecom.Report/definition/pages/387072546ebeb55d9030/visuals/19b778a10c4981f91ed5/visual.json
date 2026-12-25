@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "19b778a10c4981f91ed5",
+  "position": {
+    "x": 656,
+    "y": 82,
+    "z": 9660,
+    "height": 16,
+    "width": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "R5 最近 → R1 流失 ；F1 单次 → F5 极高频",
+                    "textStyle": {
+                      "fontSize": "8.2pt",
+                      "color": "#605E5C",
+                      "fontFamily": "Microsoft YaHei"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

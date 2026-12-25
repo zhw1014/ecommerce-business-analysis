@@ -1,0 +1,99 @@
+table dim_users
+	lineageTag: e2a3f112-777c-4899-8def-45468b0dbaac
+
+	column user_id
+		dataType: string
+		lineageTag: cc72b757-8872-4a59-acb2-174966b25da8
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: dd3438d8-70d3-4a4e-86b5-27e4829dcbfc
+		summarizeBy: sum
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: ba7ca53e-7f71-462d-bd27-097ed3205015
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column province
+		dataType: string
+		lineageTag: a049c58a-0db0-4c85-a6fc-875bcacc72ff
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 08034b3e-9f7e-4051-a158-46f93c494fdb
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fc0b2839-8a6b-4030-a092-356771add094
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		variation Variation
+			isDefault
+			relationship: 25e8c221-f9e0-4a5e-84e6-0634c92df46a
+			defaultHierarchy: LocalDateTable_c7f6df3d-1916-410d-b032-c22f9535c778.日期层次结构
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column member_level
+		dataType: string
+		lineageTag: ae4ee2bf-d8cf-40dc-a417-250cd1072890
+		summarizeBy: none
+		sourceColumn: member_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_balance
+		dataType: double
+		lineageTag: ec6968e1-aae5-41e9-afac-4a3c49ea6475
+		summarizeBy: sum
+		sourceColumn: account_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column credit_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e455afb-6831-4be1-bc32-0858e94a9f88
+		summarizeBy: sum
+		sourceColumn: credit_score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_users = m
+		mode: import
+		source =
+				let
+				  源 = Csv.Document(File.Contents("C:\Users\curry\WorkBuddy\2026-12-24-19-06-19\ecommerce_analysis\data\dim_users.csv"), [Delimiter = ",", Columns = 9, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  已提升标题 = Table.PromoteHeaders(源, [PromoteAllScalars = true]),
+				  已更改列类型 = Table.TransformColumnTypes(已提升标题, {{"user_id", type text}, {"age", Int64.Type}, {"gender", type text}, {"province", type text}, {"city", type text}, {"registration_date", type date}, {"member_level", type text}, {"account_balance", type number}, {"credit_score", Int64.Type}}, "zh-Hans")
+				in
+				  已更改列类型
+
+	annotation PBI_ResultType = Table
+

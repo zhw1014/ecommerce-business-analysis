@@ -1,0 +1,47 @@
+relationship d05b0dbe-070b-4c88-90d5-50406dfefad5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_date
+	toColumn: LocalDateTable_d9caad28-faef-44ad-8dc7-5aeede0275eb.Date
+
+relationship a7f93612-7216-4f99-a3fe-99d328ce2e2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.delivery_date
+	toColumn: LocalDateTable_cf032bf5-7589-4800-994d-ef88533dfa51.Date
+
+relationship ca1c1355-d9be-43de-a74a-f3fe355b6f01
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.receive_date
+	toColumn: LocalDateTable_6abcc23b-9314-433b-997f-28d80c482259.Date
+
+relationship AutoDetected_363a414e-44d3-4ec2-bfea-b7ddf1d7c7cd
+	fromColumn: fact_orders.product_id
+	toColumn: dim_products.product_id
+
+relationship 25e8c221-f9e0-4a5e-84e6-0634c92df46a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_users.registration_date
+	toColumn: LocalDateTable_c7f6df3d-1916-410d-b032-c22f9535c778.Date
+
+relationship AutoDetected_ebb23e96-e68a-4702-94ad-2cbc82b00750
+	fromColumn: fact_orders.user_id
+	toColumn: dim_users.user_id
+
+relationship eae6ca2f-b04b-4faa-8730-24c7a36c67da
+	joinOnDateBehavior: datePartOnly
+	fromColumn: user_behaviors.behavior_time
+	toColumn: LocalDateTable_45b06501-e53c-4440-a26f-d66ae699b16d.Date
+
+relationship AutoDetected_9f58e2d7-afbb-4f4e-8367-b53e87977387
+	fromColumn: user_behaviors.user_id
+	toColumn: dim_users.user_id
+
+relationship AutoDetected_b7e63ba2-d5ec-492f-8f87-e1290c2144de
+	fromColumn: user_behaviors.product_id
+	toColumn: dim_products.product_id
+
+relationship AutoDetected_fab206b8-d418-4e9f-960a-c4dd0838ea69
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: customer_segments.user_id
+	toColumn: dim_users.user_id
+

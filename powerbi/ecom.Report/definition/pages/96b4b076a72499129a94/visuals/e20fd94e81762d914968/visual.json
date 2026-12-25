@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "e20fd94e81762d914968",
+  "position": {
+    "x": 18,
+    "y": 32,
+    "z": 9020,
+    "height": 18,
+    "width": 700,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "观察窗 2025-09-06 至 2026-03-05 ｜ 成交口径：已完成 / 已收货 / 已发货 / 已付款 ｜ 成交 12,765 单 · GMV ¥39,026,323.87",
+                    "textStyle": {
+                      "fontSize": "8.5pt",
+                      "color": "#605E5C",
+                      "fontFamily": "Microsoft YaHei"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

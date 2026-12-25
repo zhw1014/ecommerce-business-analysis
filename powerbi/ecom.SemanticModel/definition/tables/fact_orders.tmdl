@@ -1,0 +1,196 @@
+table fact_orders
+	lineageTag: 8c69d528-17e8-4cf8-809b-fd8cb6857279
+
+	column order_id
+		dataType: string
+		lineageTag: 1ef5f840-75b4-43e4-8bfa-2246f132dc72
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_id
+		dataType: string
+		lineageTag: b7075960-ca09-4ef0-a99b-afde77e9fd1e
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: b6899a57-0fc2-4be2-be0c-b37a28357f90
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: ba6e6b27-5f41-482a-9d10-387119f02d9e
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8c3d638e-f72c-4259-bba8-c856c71d6851
+		summarizeBy: none
+		sourceColumn: order_date
+
+		variation Variation
+			isDefault
+			relationship: d05b0dbe-070b-4c88-90d5-50406dfefad5
+			defaultHierarchy: LocalDateTable_d9caad28-faef-44ad-8dc7-5aeede0275eb.日期层次结构
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: e9589648-5622-4e58-8378-a9de6da8836d
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 127eb4c5-5a1f-4ded-948a-2e7bdc00f659
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: 3ca49e81-3d92-4965-9757-5e6d7f5f1503
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_amount
+		dataType: double
+		lineageTag: 75325b96-47f1-474b-8680-e4b9514d729c
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount
+		dataType: double
+		lineageTag: 42d0e9ed-038c-46dc-baab-bf2e5b565067
+		summarizeBy: sum
+		sourceColumn: discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_payment
+		dataType: double
+		lineageTag: 35dcfd39-8651-4418-8802-d7e7b1d7f853
+		summarizeBy: sum
+		sourceColumn: actual_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3cbfe982-471f-4ed5-9e3e-023b17089512
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		variation Variation
+			isDefault
+			relationship: a7f93612-7216-4f99-a3fe-99d328ce2e2d
+			defaultHierarchy: LocalDateTable_cf032bf5-7589-4800-994d-ef88533dfa51.日期层次结构
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column receive_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8503f5d3-57bd-44a0-b040-7788995a0bbb
+		summarizeBy: none
+		sourceColumn: receive_date
+
+		variation Variation
+			isDefault
+			relationship: ca1c1355-d9be-43de-a74a-f3fe355b6f01
+			defaultHierarchy: LocalDateTable_6abcc23b-9314-433b-997f-28d80c482259.日期层次结构
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 8324ddd8-53ad-43df-9ef2-578017158cc8
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_content
+		dataType: string
+		lineageTag: d094fb2f-eed8-4403-bdfc-1d79ce1d495e
+		summarizeBy: none
+		sourceColumn: review_content
+
+		annotation SummarizationSetBy = Automatic
+
+	column 年 = YEAR(fact_orders[order_date])
+		dataType: int64
+		formatString: 0
+		lineageTag: c0c78aff-47fc-45bb-ba9f-b157b768b4d9
+		summarizeBy: none
+
+	column 季度 = "Q" & ROUNDUP(MONTH(fact_orders[order_date]) / 3, 0)
+		dataType: string
+		lineageTag: ef3b0bcd-0ba8-48f1-a640-b96f9c6e86c1
+		summarizeBy: none
+
+	column 月份 = FORMAT(fact_orders[order_date], "YYYY-MM")
+		dataType: string
+		lineageTag: 2f18dce0-05c5-4547-af11-eb19318968ca
+		summarizeBy: none
+	hierarchy 时间层次结构
+		lineageTag: 30495d14-2e24-4bd0-b0cf-900d29a2e665
+		level 年
+			lineageTag: 65e233ff-84a9-4ae4-9a88-cb1e1fe5c09a
+			column: 年
+		level 季度
+			lineageTag: 55e0ac44-61ac-4fc0-b5a4-5cd970d5a4fa
+			column: 季度
+		level 月份
+			lineageTag: 55c395ef-1650-4c67-9306-5b7400ae5323
+			column: 月份
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				  源 = Csv.Document(File.Contents("C://Users//curry//WorkBuddy//2026-12-24-19-06-19//ecommerce_analysis//data//fact_orders.csv"), [Delimiter = ",", Columns = 15, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				  已提升标题 = Table.PromoteHeaders(源, [PromoteAllScalars = true]),
+				  已更改列类型 = Table.TransformColumnTypes(已提升标题, {{"order_id", type text}, {"user_id", type text}, {"product_id", type text}, {"quantity", Int64.Type}, {"order_date", type date}, {"order_status", type text}, {"payment_method", type text}, {"unit_price", type number}, {"total_amount", type number}, {"discount", type number}, {"actual_payment", type number}, {"delivery_date", type date}, {"receive_date", type date}, {"review_score", Int64.Type}, {"review_content", type text}}, "zh-Hans")
+				in
+				  已更改列类型
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,29 @@
+table Top10销量
+	lineageTag: 1de23513-6e4b-4edd-95c9-51c467826e86
+
+	measure Top10销量值 = SUM('Top10销量'[销量])
+		formatString: #,0
+		lineageTag: 72f4d0ee-5e97-44d0-a0c4-e1e44cb4c449
+
+	column product_name
+		dataType: string
+		lineageTag: 557ba7f3-f547-4a33-ba3d-81ce0b895e19
+		summarizeBy: none
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: product_name
+
+	column 销量
+		dataType: int64
+		formatString: 0
+		lineageTag: 81b2cf91-9472-478b-8a8e-2e45bfde58a4
+		summarizeBy: sum
+		isNameInferred
+		isDataTypeInferred
+		sourceColumn: 销量
+
+	partition Top10销量 = calculated
+		mode: import
+		source = TOPN(10, ADDCOLUMNS(ALL(dim_products[product_name]), "销量", CALCULATE([销量件数])), [销量], DESC)
+
+	annotation PBI_ResultType = Table

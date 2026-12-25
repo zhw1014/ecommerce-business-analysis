@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "fact_orders",
+          "nodeLineageTag": "8c69d528-17e8-4cf8-809b-fd8cb6857279",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 468
+          },
+          "nodeIndex": "dim_products",
+          "nodeLineageTag": "be23eaa7-7c82-4846-a745-5ba375821689",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 420,
+            "y": 0
+          },
+          "nodeIndex": "dim_users",
+          "nodeLineageTag": "e2a3f112-777c-4899-8def-45468b0dbaac",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 494,
+            "y": 413
+          },
+          "nodeIndex": "user_behaviors",
+          "nodeLineageTag": "fa4defa6-d9d7-4a90-9dad-e8a60819474b",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 875.66665649414063,
+            "y": 39
+          },
+          "nodeIndex": "customer_segments",
+          "nodeLineageTag": "dece83d8-b48e-40c6-a8c5-f094ef8cf699",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "所有表",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "所有表",
+  "defaultDiagram": "所有表"
+}
