@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "310f83927de36295cc17",
+  "position": {
+    "x": 654,
+    "y": 60,
+    "z": 9540,
+    "height": 22,
+    "width": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "RFM 客户分布：R 分层 × F 分层（单位：人）",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#162B4D",
+                      "fontWeight": "bold",
+                      "fontFamily": "Microsoft YaHei UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

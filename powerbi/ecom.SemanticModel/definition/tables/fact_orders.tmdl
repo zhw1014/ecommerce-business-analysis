@@ -170,14 +170,18 @@ table fact_orders
 		dataType: string
 		lineageTag: 2f18dce0-05c5-4547-af11-eb19318968ca
 		summarizeBy: none
+
 	hierarchy 时间层次结构
 		lineageTag: 30495d14-2e24-4bd0-b0cf-900d29a2e665
+
 		level 年
 			lineageTag: 65e233ff-84a9-4ae4-9a88-cb1e1fe5c09a
 			column: 年
+
 		level 季度
 			lineageTag: 55e0ac44-61ac-4fc0-b5a4-5cd970d5a4fa
 			column: 季度
+
 		level 月份
 			lineageTag: 55c395ef-1650-4c67-9306-5b7400ae5323
 			column: 月份

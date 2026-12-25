@@ -24,10 +24,10 @@ ref table LocalDateTable_c7f6df3d-1916-410d-b032-c22f9535c778
 ref table user_behaviors
 ref table LocalDateTable_45b06501-e53c-4440-a26f-d66ae699b16d
 ref table customer_segments
-
 ref table Top10销量
 ref table Top10金额
 ref table 行为漏斗
 ref table 退款商品
+
 ref cultureInfo zh-CN
 

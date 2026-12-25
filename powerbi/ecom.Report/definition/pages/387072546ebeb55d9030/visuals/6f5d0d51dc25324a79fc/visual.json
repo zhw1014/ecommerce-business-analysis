@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "6f5d0d51dc25324a79fc",
+  "position": {
+    "x": 26,
+    "y": 60,
+    "z": 9510,
+    "height": 22,
+    "width": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "RFM 八类客群：人数占比 vs GMV 占比（%）",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#162B4D",
+                      "fontWeight": "bold",
+                      "fontFamily": "Microsoft YaHei UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

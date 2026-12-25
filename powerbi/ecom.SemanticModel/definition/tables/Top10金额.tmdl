@@ -6,24 +6,18 @@ table Top10金额
 		lineageTag: af65693c-8734-43e8-8469-00f87f106e4f
 
 	column product_name
-		dataType: string
-		lineageTag: 89ecec78-4197-4b0b-abe6-cc8129e82820
-		summarizeBy: none
+		lineageTag: fa46ec58-a156-4677-9428-66721a5fe973
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: product_name
+		sourceColumn: dim_products[product_name]
 
 	column 金额
-		dataType: double
-		formatString: #,0
-		lineageTag: 4f2af930-9f3a-4578-a5d7-b97a1d01c3b6
-		summarizeBy: sum
+		lineageTag: e5479046-01e8-4381-b9b9-3540f6b2b9c2
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 金额
+		sourceColumn: [金额]
 
 	partition Top10金额 = calculated
 		mode: import
 		source = TOPN(10, ADDCOLUMNS(ALL(dim_products[product_name]), "金额", CALCULATE([成交 GMV])), [金额], DESC)
 
 	annotation PBI_ResultType = Table
+

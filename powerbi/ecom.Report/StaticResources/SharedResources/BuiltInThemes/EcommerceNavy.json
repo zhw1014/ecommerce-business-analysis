@@ -1,0 +1,165 @@
+{
+  "name": "EcommerceNavy",
+  "dataColors": [
+    "#0B4EA2",
+    "#F5A623",
+    "#9DC5EA",
+    "#162B4D",
+    "#C94E5B",
+    "#0E8A7A",
+    "#E8A33D",
+    "#7C6BD6",
+    "#94A3B8",
+    "#0057A2",
+    "#F0B45B",
+    "#1B8A7A",
+    "#6A5ACD",
+    "#D97254",
+    "#4E79A7",
+    "#162B4D",
+    "#9DC5EA",
+    "#F5A623",
+    "#E8A33D",
+    "#64748B",
+    "#0B4EA2",
+    "#162B4D",
+    "#9DC5EA",
+    "#F5A623",
+    "#E8A33D",
+    "#7C6BD6",
+    "#38A3A5",
+    "#C94E5B",
+    "#94A3B8",
+    "#0057A2",
+    "#F0B45B",
+    "#1B8A7A"
+  ],
+  "foreground": "#1E293B",
+  "foregroundNeutralSecondary": "#64748B",
+  "foregroundNeutralTertiary": "#94A3B8",
+  "background": "#FFFFFF",
+  "backgroundLight": "#EDF2F8",
+  "backgroundNeutral": "#F1F5F9",
+  "backgroundDark": "#F4F7FB",
+  "shapeStroke": "#E4E9F0",
+  "tableAccent": "#0B4EA2",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Microsoft YaHei UI",
+      "fontSize": 32,
+      "color": "#1E293B"
+    },
+    "title": {
+      "fontFace": "Microsoft YaHei UI",
+      "fontSize": 14,
+      "color": "#162B4D"
+    },
+    "largeTitle": {
+      "fontFace": "Microsoft YaHei UI",
+      "fontSize": 17,
+      "color": "#162B4D"
+    },
+    "header": {
+      "fontFace": "Microsoft YaHei UI",
+      "fontSize": 11.5,
+      "color": "#1E293B"
+    },
+    "label": {
+      "fontFace": "Microsoft YaHei UI",
+      "fontSize": 9.5,
+      "color": "#64748B"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "*": [
+          {
+            "displayUnits": 1,
+            "labelDisplayUnits": 1,
+            "valueDisplayUnits": 1
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "width": 1,
+            "radius": 4,
+            "color": {
+              "solid": {
+                "color": "#E4E9F0"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "fontSize": 9.5,
+            "labelColor": {
+              "solid": {
+                "color": "#64748B"
+              }
+            },
+            "gridlineStyle": "solid",
+            "gridlineColor": {
+              "solid": {
+                "color": "#EDF0F4"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "fontSize": 9.5,
+            "labelColor": {
+              "solid": {
+                "color": "#64748B"
+              }
+            },
+            "gridlineStyle": "solid",
+            "gridlineColor": {
+              "solid": {
+                "color": "#EDF0F4"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "show": true,
+            "position": "Bottom",
+            "showTitle": false,
+            "fontSize": 9.5
+          }
+        ],
+        "lineStyles": [
+          {
+            "strokeWidth": 2.5
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "label": [
+          {
+            "$id": "default",
+            "position": "aboveValue",
+            "fontSize": 10.5,
+            "fontColor": {
+              "solid": {
+                "color": "#64748B"
+              }
+            }
+          }
+        ],
+        "value": [
+          {
+            "$id": "default",
+            "textClass": "callout"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "473b4677bd896afd6c41",
+  "position": {
+    "x": 16,
+    "y": 420,
+    "z": 580,
+    "height": 292,
+    "width": 620,
+    "tabOrder": 590
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "顺序"
+                }
+              },
+              "queryRef": "行为漏斗.顺序",
+              "nativeQueryRef": "顺序"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "行为"
+                }
+              },
+              "queryRef": "行为漏斗.行为",
+              "nativeQueryRef": "行为"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "并列组合数"
+                }
+              },
+              "queryRef": "行为漏斗.并列组合数",
+              "nativeQueryRef": "并列组合数"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "并列占比"
+                }
+              },
+              "queryRef": "行为漏斗.并列占比",
+              "nativeQueryRef": "并列占比"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "序贯组合数"
+                }
+              },
+              "queryRef": "行为漏斗.序贯组合数",
+              "nativeQueryRef": "序贯组合数"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "序贯占比"
+                }
+              },
+              "queryRef": "行为漏斗.序贯占比",
+              "nativeQueryRef": "序贯占比"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "行为漏斗"
+                    }
+                  },
+                  "Property": "说明"
+                }
+              },
+              "queryRef": "行为漏斗.说明",
+              "nativeQueryRef": "说明"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

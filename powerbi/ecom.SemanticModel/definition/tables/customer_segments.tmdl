@@ -53,7 +53,7 @@ table customer_segments
 		formatString: 0.0%
 		lineageTag: ba3df8f8-4ac4-4f32-9a53-45094f273e0b
 
-	measure '单量占比' = DIVIDE([成交单量], CALCULATE([成交单量], ALLSELECTED(dim_products)))
+	measure 单量占比 = DIVIDE([成交单量], CALCULATE([成交单量], ALLSELECTED(dim_products)))
 		formatString: 0.0%
 		lineageTag: d13f5d52-64ee-4d1c-8ee7-45c788ab8ff0
 

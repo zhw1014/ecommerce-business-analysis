@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "92fdaa93f4e899ca4cab",
+  "position": {
+    "x": 26,
+    "y": 178,
+    "z": 9160,
+    "height": 22,
+    "width": 600,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "品类销售额帕累托（元 / %）：前 3 类占 60.9%",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#162B4D",
+                      "fontWeight": "bold",
+                      "fontFamily": "Microsoft YaHei UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -2,68 +2,43 @@ table 行为漏斗
 	lineageTag: a1c88672-a05c-4a6a-882a-b619289d31ad
 
 	column 顺序
-		dataType: int64
-		formatString: 0
-		lineageTag: 8c4e1aeb-b86c-4610-96c4-a7e94356b4e5
-		summarizeBy: none
+		lineageTag: c6f2c799-ba6d-4643-ad43-00c391ccd5a6
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 顺序
+		sourceColumn: [顺序]
 
 	column 行为
-		dataType: string
-		lineageTag: 6a3fbade-cdbf-4e4a-960b-6d4096f275b6
-		summarizeBy: none
+		lineageTag: 30f71066-9342-45f5-b093-20a5fb1b229c
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 行为
+		sourceColumn: [行为]
 
 	column 并列组合数
-		dataType: int64
-		formatString: #,0
-		lineageTag: c5184862-cd6f-4458-acfa-ee8f48e991e2
-		summarizeBy: none
+		lineageTag: 879d315f-9e62-4282-9de0-a61008f7cdba
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 并列组合数
+		sourceColumn: [并列组合数]
 
 	column 并列占比
-		dataType: double
-		formatString: 0.00%
-		lineageTag: 9f38686b-af17-40ca-9a5d-34811ed8b138
-		summarizeBy: none
+		lineageTag: 36d16d73-2573-4961-a720-91f3f5726fa8
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 并列占比
+		sourceColumn: [并列占比]
 
 	column 序贯组合数
-		dataType: int64
-		formatString: #,0
-		lineageTag: 89f94ad5-b2d8-4af4-931a-9f5ed609d9de
-		summarizeBy: none
+		lineageTag: c1fa1958-953d-4d33-9bb3-6dc0ee0d464c
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 序贯组合数
+		sourceColumn: [序贯组合数]
 
 	column 序贯占比
-		dataType: double
-		formatString: 0.00%
-		lineageTag: bfbe099d-46de-42aa-93c0-93a7d28c6e20
-		summarizeBy: none
+		lineageTag: 76aee36f-7a0e-454d-9987-0182669b9b67
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 序贯占比
+		sourceColumn: [序贯占比]
 
 	column 说明
-		dataType: string
-		lineageTag: d76e7e3e-5f19-4aa4-aa45-d73b4acb4cfb
-		summarizeBy: none
+		lineageTag: 11a33c01-4671-44f4-bc51-82726202f167
 		isNameInferred
-		isDataTypeInferred
-		sourceColumn: 说明
+		sourceColumn: [说明]
 
 	partition 行为漏斗 = calculated
 		mode: import
 		source = DATATABLE("顺序", INTEGER, "行为", STRING, "并列组合数", INTEGER, "并列占比", DOUBLE, "序贯组合数", INTEGER, "序贯占比", DOUBLE, "说明", STRING, { {1, "浏览", 14920, 1.0, 14920, 1.0, "全部组合，作分母"}, {2, "点击", 7662, 0.5135000000000001, 8, 0.0005, "浏览后又点击"}, {3, "收藏", 4455, 0.2986, 0, 0.0, "浏览→点击→收藏"}, {4, "加购", 2949, 0.1977, 0, 0.0, "四步全部走完"} })
 
 	annotation PBI_ResultType = Table
+

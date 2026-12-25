@@ -72,6 +72,58 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1159.6666564941406,
+            "y": 234
+          },
+          "nodeIndex": "退款商品",
+          "nodeLineageTag": "9c7c9ae7-d13b-4e8f-9b82-da2d0bcf0f9e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1443.6666564941406,
+            "y": 222
+          },
+          "nodeIndex": "行为漏斗",
+          "nodeLineageTag": "a1c88672-a05c-4a6a-882a-b619289d31ad",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1727.6666564941406,
+            "y": 270
+          },
+          "nodeIndex": "Top10金额",
+          "nodeLineageTag": "ab784aaf-521f-4f33-be7b-5c32448f5c0b",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2011.6666564941406,
+            "y": 270
+          },
+          "nodeIndex": "Top10销量",
+          "nodeLineageTag": "1de23513-6e4b-4edd-95c9-51c467826e86",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "所有表",
